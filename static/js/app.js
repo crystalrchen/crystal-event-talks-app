@@ -15,8 +15,12 @@
   let includeHashtags = true;
   let includeDocLink = true;
   let isShortened = false;
+  let currentTheme = 'light';
 
   // DOM Elements
+  const themeToggleBtn = document.getElementById('themeToggleBtn');
+  const themeToggleLabel = document.getElementById('themeToggleLabel');
+
   const refreshBtn = document.getElementById('refreshBtn');
   const refreshSpinner = document.getElementById('refreshSpinner');
   const refreshBtnLabel = document.getElementById('refreshBtnLabel');
@@ -79,14 +83,79 @@
    * Initialize application
    */
   function init() {
+    initTheme();
     setupEventListeners();
     fetchFeed(false);
+  }
+
+  /**
+   * Initialize Theme from localStorage or system preference
+   */
+  function initTheme() {
+    const savedTheme = localStorage.getItem('bq_theme');
+    if (savedTheme === 'dark' || savedTheme === 'light') {
+      applyTheme(savedTheme, false);
+    } else if (window.matchMedia && window.matchMedia('(prefers-color-scheme: dark)').matches) {
+      applyTheme('dark', false);
+    } else {
+      applyTheme('light', false);
+    }
+
+    // Listen for OS theme changes if user hasn't explicitly set one
+    if (window.matchMedia) {
+      window.matchMedia('(prefers-color-scheme: dark)').addEventListener('change', (e) => {
+        if (!localStorage.getItem('bq_theme')) {
+          applyTheme(e.matches ? 'dark' : 'light', false);
+        }
+      });
+    }
+  }
+
+  /**
+   * Apply Theme (overriding root CSS variables via data-theme attribute)
+   */
+  function applyTheme(theme, save = true) {
+    currentTheme = theme;
+    document.documentElement.setAttribute('data-theme', theme);
+
+    if (themeToggleLabel) {
+      themeToggleLabel.textContent = theme === 'dark' ? 'Light' : 'Dark';
+    }
+
+    if (themeToggleBtn) {
+      themeToggleBtn.setAttribute(
+        'title',
+        theme === 'dark' ? 'Switch to light mode' : 'Switch to dark mode'
+      );
+      themeToggleBtn.setAttribute(
+        'aria-label',
+        theme === 'dark' ? 'Switch to light mode' : 'Switch to dark mode'
+      );
+    }
+
+    if (save) {
+      localStorage.setItem('bq_theme', theme);
+    }
+  }
+
+  /**
+   * Toggle between Dark and Light mode
+   */
+  function toggleTheme() {
+    const newTheme = currentTheme === 'dark' ? 'light' : 'dark';
+    applyTheme(newTheme, true);
+    showToast(`Switched to ${newTheme} mode`, 'info');
   }
 
   /**
    * Set up DOM Event Listeners
    */
   function setupEventListeners() {
+    // Theme toggle switch
+    if (themeToggleBtn) {
+      themeToggleBtn.addEventListener('click', toggleTheme);
+    }
+
     // Refresh button
     refreshBtn.addEventListener('click', () => {
       fetchFeed(true);
@@ -115,7 +184,7 @@
     categoryFilters.addEventListener('click', (e) => {
       const pill = e.target.closest('.filter-pill');
       if (!pill) return;
-      
+
       const category = pill.getAttribute('data-category');
       if (category === activeCategory) return;
 
@@ -222,7 +291,7 @@
     try {
       const url = `/api/feed${forceRefresh ? '?refresh=1' : ''}`;
       const res = await fetch(url);
-      
+
       if (!res.ok) {
         throw new Error(`Server returned status ${res.status}`);
       }
@@ -238,7 +307,7 @@
 
       const timeStr = new Date().toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' });
       lastUpdatedText.textContent = `Updated ${timeStr}`;
-      
+
       if (forceRefresh) {
         showToast('BigQuery release notes updated successfully!', 'success');
       }
@@ -263,12 +332,12 @@
    */
   function updateStatsAndBadges(data) {
     const counts = data.category_counts || {};
-    
+
     statTotalUpdates.textContent = data.total_updates || 0;
     statFeatures.textContent = counts.Feature || 0;
     statAnnouncements.textContent = counts.Announcement || 0;
     statChanges.textContent = (counts.Change || 0) + (counts.Issue || 0) + (counts.Security || 0);
-    
+
     if (data.entries && data.entries.length > 0) {
       statLatestDate.textContent = data.entries[0].title;
     }
@@ -320,12 +389,12 @@
         // Search query check
         if (searchQuery) {
           const searchHaystack = (
-            item.headline + ' ' + 
-            item.text + ' ' + 
-            item.category + ' ' + 
+            item.headline + ' ' +
+            item.text + ' ' +
+            item.category + ' ' +
             entry.title
           ).toLowerCase();
-          
+
           if (!searchHaystack.includes(searchQuery)) {
             return false;
           }
@@ -404,7 +473,7 @@
                 ${getCategoryEmoji(item.category)} ${escapeHtml(item.category)}
               </span>
             </div>
-            
+
             <div class="card-actions">
               <button class="action-btn-icon copy-link-btn" data-url="${escapeHtml(item.primary_link || item.doc_link)}" title="Copy documentation link">
                 <svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2">
@@ -413,7 +482,7 @@
                 </svg>
                 <span>Link</span>
               </button>
-              
+
               <button class="action-btn-icon tweet-btn tweet-item-btn" data-id="${item.id}" title="Compose and Tweet this update">
                 <svg viewBox="0 0 24 24" width="13" height="13" fill="currentColor">
                   <path d="M18.244 2.25h3.308l-7.227 8.26 8.502 11.24H16.17l-5.214-6.817L4.99 21.75H1.68l7.73-8.835L1.254 2.25H8.08l4.713 6.231zm-1.161 17.52h1.833L7.084 4.126H5.117z"/>
@@ -635,7 +704,7 @@
   function showToast(message, type = 'info') {
     const toast = document.createElement('div');
     toast.className = 'toast';
-    
+
     let iconSvg = '';
     if (type === 'success') {
       iconSvg = '<svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="#22c55e" stroke-width="2.5"><polyline points="20 6 9 17 4 12"></polyline></svg>';
