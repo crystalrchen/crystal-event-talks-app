@@ -1,0 +1,14 @@
+================================================================================
+                            EXECUTIVE SUMMARY
+                             August 16, 2026
+================================================================================
+
+1. World News & Geopolitics:
+   - Ukraine-Russia Escalation: Large-scale drone/aerial strikes hit a Moscow logistics hub; 6+ casualties reported.
+   - Natural Disasters: Fatal earthquake in Indonesia (53+ deaths), deadly European wildfires (Greece, Belgium), and severe drought impacting 90% of Czechia.
+   - International Security & Trade: US pressures Apple against Chinese memory chip procurement; heightened alert after security threats toward presidential aircraft.
+
+2. Technology & AI:
+   - AI Governance & Privacy: Anthropic implements invisible watermarking for Claude to meet EU AI Act standards; Twitch adds AI training opt-out options for streamers.
+   - Hardware & Infrastructure: Microsoft unifies Copilot apps; Google showcases Pixel 11; SK Hynix scouts US sites for AI memory chip fabrication plants.
+================================================================================
